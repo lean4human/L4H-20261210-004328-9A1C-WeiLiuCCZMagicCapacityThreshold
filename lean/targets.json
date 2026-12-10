@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-004328-9A1C-WeiLiuCCZMagicCapacityThreshold",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Is the magic capacity threshold of the controlled-controlled-$Z$ gate under independent local depolarizing noise equal to $1/3$?\n\nLet $A$ contain three system qubits and $B$ three reference qubits. For a six-qubit input density matrix $\\rho$, apply $U=\\mathrm{CCZ}\\otimes I_B$ and then apply the single-qubit depolarizing channel $\\mathcal E_\\lambda$ independently to the three qubits of $A$. Write\n$$\n\\mathcal N_\\lambda(\\rho)=(\\mathcal E_\\lambda^{\\otimes 3}\\otimes\\operatorname{id}_B)(U\\rho U^\\dagger).\n$$\nLet $\\mathrm{STAB}_6$ be the real convex hull of the pure six-qubit stabilizer density matrices. The conjecture asserts that both conditions hold.\n\n1. For every $\\lambda\\in[1/3,1]$ and every pure six-qubit stabilizer input $\\rho$, $\\mathcal N_\\lambda(\\rho)\\in\\mathrm{STAB}_6$.\n2. For every $\\lambda\\in[0,1/3)$ there is a pure six-qubit stabilizer input $\\rho$ with $\\mathcal N_\\lambda(\\rho)\\notin\\mathrm{STAB}_6$.",
+          "title": "Wei–Liu conjecture on the CCZ magic capacity threshold under local depolarizing noise",
+          "value": "The threshold governs when a noisy CCZ gate can generate magic from a stabilizer input that includes a reference system. The conjecture places that threshold at the same value as the threshold of the three-qubit CCZ state."
+        },
+        "zh": {
+          "statement": "在独立的局部退极化噪声下，双控 $Z$ 门的魔性容量阈值是否为 $1/3$？\n\n令 $A$ 包含三个系统量子比特，$B$ 包含三个参考量子比特。对六量子比特输入密度矩阵 $\\rho$，先施加 $U=\\mathrm{CCZ}\\otimes I_B$，再对 $A$ 的三个量子比特分别独立施加单量子比特退极化信道 $\\mathcal E_\\lambda$。记\n$$\n\\mathcal N_\\lambda(\\rho)=(\\mathcal E_\\lambda^{\\otimes 3}\\otimes\\operatorname{id}_B)(U\\rho U^\\dagger).\n$$\n设 $\\mathrm{STAB}_6$ 为所有纯六量子比特稳定子态密度矩阵的实凸包。猜想断言以下两条同时成立。\n\n1. 对每个 $\\lambda\\in[1/3,1]$ 和每个纯六量子比特稳定子输入 $\\rho$，都有 $\\mathcal N_\\lambda(\\rho)\\in\\mathrm{STAB}_6$。\n2. 对每个 $\\lambda\\in[0,1/3)$，都存在纯六量子比特稳定子输入 $\\rho$，使 $\\mathcal N_\\lambda(\\rho)\\notin\\mathrm{STAB}_6$。",
+          "title": "魏–刘关于局部退极化噪声下 CCZ 门魔性容量阈值的猜想",
+          "value": "这一阈值刻画含参考系统的稳定子输入经含噪 CCZ 门作用后何时还能产生魔性。猜想认为该值与三量子比特 CCZ 态的阈值相同。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Fuchuan Wei",
+          "Zi-Wen Liu"
+        ],
+        "locator": "Section VII (Discussion), p. 6, left column, the paragraph beginning “We have some additional remarks”, final sentence.",
+        "path": "README.md",
+        "prior_credit": "Fuchuan Wei and Zi-Wen Liu stated the conjecture in arXiv:2410.21215v1. The fixed TrureTuring declaration CCZMagicCapacityThreshold.result refutes it with a reference-assisted pure stabilizer input at depolarizing strength 1/2.",
+        "revision": "5e45ba5daaff78f715df708ed76fe00548971f72",
+        "sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2"
+      },
+      "state": "preparing",
+      "target_digest": "610ca1fa2f6bd4dd7ecfde2203b937c5f22ff80c7ea8b30581349f4b6aadb9da"
+    }
+  }
 }
