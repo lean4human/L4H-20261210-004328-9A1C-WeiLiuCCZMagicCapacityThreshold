@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The system basis state 111 has sign minus one. All seven other system basis states have sign plus one, independently of the reference bits.",
+      "clause": "ccz-system-gate",
+      "conclusion": "The frozen matrix equals the controlled-controlled Z gate tensored with the identity on the reference. Its real diagonal signs also make it self-adjoint.",
+      "definitions": "cczSign gives phase minus one exactly when all three system bits are true. CCZA uses the first three coordinates of the six-bit index to select that diagonal entry.",
+      "dependencies": "The Lean fragment uses Mathlib diagonal matrices and the index embedding Fin.castAdd to select coordinates zero, one and two of the six-qubit register.",
+      "hypotheses": "The first register has three qubits and the reference also has three qubits. The computational basis is indexed by Boolean functions on the corresponding finite coordinate set.",
+      "nonvacuity": "The six-qubit matrix has both the exceptional all-one system sector and the seven other system sectors, with eight reference basis states in each sector.",
+      "quantifiers": "CCZ acts on every computational basis vector of the three system qubits. Its six-qubit extension acts on each ordered pair of system and reference basis strings.",
+      "scope_and_credit": "Section II.A, page 2, gives the multi-controlled Z diagonal used here with three system qubits. The gate-capacity conjecture is due to Fuchuan Wei and Zi-Wen Liu.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At λ = 0 each local operation is the identity. At λ = 1 each system qubit is replaced with the maximally mixed state, with no noise map applied to a reference qubit.",
+      "clause": "single-qubit-and-local-noise",
+      "conclusion": "The resulting map on the full matrix is the tensor product of three single-qubit depolarizing channels on A and the identity map on B.",
+      "definitions": "depolarized at dimension two and with the identity linear map gives (1−λ)M plus λ Tr(M) I₂/2. depolAt applies that map to the selected index and depolA composes the three local operations.",
+      "dependencies": "The formula uses the Mathlib trace linear map, the dimension-two identity and the reindexing equivalence for Bool. Function.update isolates the two basis indices for a selected qubit.",
+      "hypotheses": "The bounds on the real parameter are 0 ≤ λ ≤ 1, supplied by the two target intervals. Coordinates zero, one and two are the system, and the other coordinates are the reference.",
+      "nonvacuity": "The endpoints and all intermediate strengths are defined by a linear map at fixed dimension two. The test intervals cover the whole physical parameter range.",
+      "quantifiers": "The same real noise strength is used independently on each of the three system qubits. The one-qubit formula acts linearly on every local matrix block.",
+      "scope_and_credit": "The independent depolarizing model and trace replacement map come from Section III, pages 2–3. The chosen system coordinates implement the noisy three-qubit gate with the reference from the capacity definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero noise the output is the conjugated matrix. At full depolarization the system is maximally mixed and the output retains the reference marginal.",
+      "clause": "reference-assisted-gate-channel",
+      "conclusion": "chan first conjugates the joint density matrix by CCZA, then applies depolA. The reference register remains present in the output and receives the identity channel.",
+      "definitions": "The gate factor CCZA represents U with identity on B. The product CCZA times ρ times CCZA is UρU† because U is diagonal with entries plus or minus one.",
+      "dependencies": "This fragment composes CCZA and depolA from the frozen Target.lean. Section III supplies the noise and the 2n-qubit capacity domain, and Section VII supplies the noisy CCZ conjecture.",
+      "hypotheses": "A and B each have three qubits, depolarization acts only on A, and the frozen reading composes the noise with the gate output as written in the display.",
+      "nonvacuity": "Inputs may be entangled across the registers. The equal-bit superposition used by the fixed refutation is a pure stabilizer choice in this joint input domain.",
+      "quantifiers": "The noisy channel is defined on six-qubit input matrices. Both threshold clauses test it on all or some pure six-qubit stabilizer inputs at each specified strength.",
+      "scope_and_credit": "Section VII names the noisy gate without an explicit ordered channel formula. The frozen formula uses the archived reading with noise after the gate, extending the output-noise convention of Section III.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Singleton supports give computational basis projectors. Full support is also permitted. The binary diagonal monomials include linear phases because each bit satisfies x² = x.",
+      "clause": "pure-stabilizer-input",
+      "conclusion": "IsPureStab takes the outer product of the state vector and its complex conjugate. The displayed ket gives exactly those coefficients, with zero amplitude away from its support.",
+      "definitions": "IsQuad uses upper-triangular quadratic monomials over ZMod 2. stabVec uses the inverse square root of the support cardinality, an integer sum of bit products in the power of i, and the binary sign.",
+      "dependencies": "The definition uses finite affine subspaces, ZMod 2, Real.sqrt, complex powers and Matrix.vecMulVec. Appendix D, Eq. (D2), supplies the stabilizer normal form.",
+      "hypotheses": "At n = 6 the affine support is a subset of the six-dimensional binary space. Its nonemptiness gives positive cardinality and makes the normalization valid.",
+      "nonvacuity": "The singleton containing the zero string with both phase choices zero gives a pure stabilizer input. The normal form also permits the equal-bit affine support of the reference-assisted counterexample.",
+      "quantifiers": "The predicate allows any nonempty affine support, any binary coefficient vector and any binary quadratic form. At each basis string the amplitude is obtained from that chosen data.",
+      "scope_and_credit": "Wei and Liu state the normal form in Appendix D, page 11. The integer representatives make its complex phase explicit in the frozen form, and a global vector phase has no effect on the projector.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every pure stabilizer projector belongs to the hull, including a singleton support projector. Its mixtures include the fully mixed state.",
+      "clause": "stabilizer-hull-and-faithfulness",
+      "conclusion": "Testing hull membership is the source’s zero-magic criterion. A single output outside the hull makes the maximum output robustness over pure stabilizer inputs greater than one.",
+      "definitions": "STAB 6 is convexHull over ℝ of IsPureStab 6. Robustness of magic equals one exactly on this hull by the source’s faithfulness property.",
+      "dependencies": "Section II.B, Eq. (2) and property (i), justify the hull criterion. Section III maximizes output robustness over pure stabilizer inputs. The Lean target uses the membership criterion directly.",
+      "hypotheses": "The channel maps the tested pure stabilizer input density matrices to density matrices on the same six qubits. The real convex hull uses nonnegative real mixing coefficients.",
+      "nonvacuity": "The pure stabilizer set contains computational basis projectors and is finite by the normal form. Its convex hull is nonempty and closed.",
+      "quantifiers": "For any six-qubit output density matrix, membership in STAB₆ is the existence of a real convex combination of pure six-qubit stabilizer projectors yielding that output.",
+      "scope_and_credit": "Section II.B states faithfulness of robustness of magic. The Wei–Liu conjecture applies that criterion to the output of the reference-assisted noisy CCZ channel.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The least strength of a nonempty closed preservation set belongs to it. The single boundary value one third belongs to the universal clause, and zero belongs to the witness clause.",
+      "clause": "capacity-threshold-reading",
+      "conclusion": "The preservation set is closed and upward closed. Having least element one third is therefore equivalent to the two interval clauses of wishpool_target_prop.",
+      "definitions": "The zero-magic threshold is the least strength of depolarization at which the capacity reaches one. An output outside the stabilizer hull has robustness strictly greater than one.",
+      "dependencies": "Section II.B supplies faithfulness and stabilizer monotonicity. Section III supplies the threshold and capacity interpretation. Single-qubit depolarization composes by multiplying the retained-state factors.",
+      "hypotheses": "The reference-assisted channel uses a real noise strength from zero to one. Its output depends continuously on the strength, and the pure stabilizer forms give a finite, closed convex hull.",
+      "nonvacuity": "Complete system depolarization yields the maximally mixed system tensor the reference marginal of the input. That marginal is a stabilizer mixture because the partial trace preserves stabilizer mixtures.",
+      "quantifiers": "At each noise strength the capacity maximizes the output robustness over all pure joint stabilizer inputs. By faithfulness it equals one exactly when all tested outputs lie in the hull.",
+      "scope_and_credit": "Wei and Liu conjecture the gate-capacity value in Section VII. The frozen formalization expresses that value through stabilizer membership and retains the paper’s distinction between the gate and the CCZ state.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower endpoint 1/3 and upper endpoint 1 are both tested. The refutation uses the interior strength 1/2, where the fixed witness shows an output outside the hull.",
+      "clause": "all-outputs-stabilizer-at-and-above-one-third",
+      "conclusion": "Every output of the specified channel at every such strength must belong to the six-qubit stabilizer hull. This is the first conjunct of the positive conjecture.",
+      "definitions": "Set.Icc encodes two included endpoints. chan applies the specified noisy gate and STAB 6 is the real convex hull of pure six-qubit stabilizer projectors.",
+      "dependencies": "The quantified formula uses the first conjunct of wishpool_target_prop and the definitions of IsPureStab, chan and STAB. The paper’s faithfulness property identifies membership with robustness one.",
+      "hypotheses": "The tested parameter is at least one third and at most one. The input must be a pure stabilizer density matrix on three system qubits and three reference qubits.",
+      "nonvacuity": "One third, one half and one are admissible parameters, and a computational-basis stabilizer projector is an admissible input for each parameter.",
+      "quantifiers": "For every real λ in the closed interval [1/3, 1], the clause ranges universally over six-qubit input matrices and restricts them by IsPureStab 6.",
+      "scope_and_credit": "The first clause expresses the vanishing side of the Wei–Liu conjecture in Section VII. The TrureTuring theorem result refutes this conjunct via a reference-assisted pure stabilizer input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero noise falls within the second clause. One third falls within the first clause. The two intervals jointly exhaust zero through complete depolarization.",
+      "clause": "magic-output-below-one-third",
+      "conclusion": "The second conjunct requires the channel output of the chosen witness to lie outside the stabilizer hull for each subthreshold parameter.",
+      "definitions": "Set.Ico includes the lower endpoint and excludes the upper endpoint. Output nonmembership in STAB 6 is the strict positive-magic criterion for a density matrix.",
+      "dependencies": "The second conjunct uses Set.Ico and the same input predicate, channel and stabilizer hull as the first conjunct. Faithfulness and the output maximum give the capacity interpretation.",
+      "hypotheses": "The parameter is nonnegative and strictly below one third. An admissible witness must be a pure six-qubit stabilizer density matrix.",
+      "nonvacuity": "This interval contains zero and positive strengths such as one sixth, and the normal form gives a nonempty input domain. A magic output at every such strength is the asserted requirement.",
+      "quantifiers": "For every λ in [0, 1/3), an input may be chosen depending on λ. The existence quantifier is inside the universal quantifier over noise strengths.",
+      "scope_and_credit": "This is the subthreshold side of the original conjecture. The fixed TrureTuring theorem settles the conjunction by contradicting its first conjunct at λ = 1/2.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7a3e79ae9a7c43b45fbac7557d9fe28b2d3c2ca3991d24d5fda7508b030c3375",
+  "repository": "lean4human/L4H-20261210-004328-9A1C-WeiLiuCCZMagicCapacityThreshold",
+  "reviewer_operation": "site-review-JtyosCj9u0kDWM0BE-MXw32Ml8ISf6mROJg71RQlp-k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section VII, page 6, proposes the single value one third for the CCZ gate-capacity threshold under local depolarization. The source’s capacity definition before Eq. (6) uses all pure stabilizer states on twice the gate width, so three system and three reference qubits are quantified in both clauses. The frozen channel places the independent replacement noise of Section III after the gate on the system, as specified by the archived reading. Appendix D, Eq. (D2), gives the pure stabilizer input forms, and Section II.B identifies robustness one with membership in the real stabilizer hull. The strengths where every output belongs to this hull form a closed subset by continuity and finiteness of the pure stabilizer forms. It is upward closed because larger strengths arise by composing additional depolarization, which is a mixture of Pauli conjugations. It contains one because full system depolarization leaves a maximally mixed system tensor the reference marginal, which is a stabilizer mixture. Hence a threshold of one third is expressed by the closed universal preservation clause and the half-open existential magic-output clause. The attribution preserves the authors’ original conjecture and credits the fixed TrureTuring result with refuting its first conjunct.",
+  "source_digest": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2",
+  "target_id": "proposition"
+}
