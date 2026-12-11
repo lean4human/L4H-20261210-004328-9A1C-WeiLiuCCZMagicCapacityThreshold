@@ -1,0 +1,118 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The gate $\\mathrm{CCZ}=\\operatorname{diag}(1,1,1,1,1,1,1,-1)$ acts on $A$.",
+      "id": "ccz-system-gate",
+      "lean_fragment": "noncomputable def WeiLiuCCZ.cczSign (x : Fin 3 → Bool) : ℂ :=\n  if x 0 && x 1 && x 2 then -1 else 1\n\nnoncomputable def WeiLiuCCZ.CCZ : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ :=\n  Matrix.diagonal WeiLiuCCZ.cczSign\n\nnoncomputable def WeiLiuCCZ.CCZA : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  Matrix.diagonal (fun x => WeiLiuCCZ.CCZ (fun i => x (i.castAdd 3)) (fun i => x (i.castAdd 3)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The noise channel is $\\mathcal E_\\lambda(M)=(1-\\lambda)M+\\lambda\\operatorname{Tr}(M)I_2/2$ with $0\\le\\lambda\\le1$. The reference $B$ is left untouched.",
+      "id": "single-qubit-and-local-noise",
+      "lean_fragment": "noncomputable def WeiLiuCCZ.depolarized {d : ℕ}\n    (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) (lam : ℝ) :\n    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=\n  ((1 - lam : ℝ) : ℂ) • Φ +\n    ((lam / d : ℝ) : ℂ) •\n      ((Matrix.traceLinearMap (Fin d) ℂ ℂ).smulRight (1 : Matrix (Fin d) (Fin d) ℂ))\n\nnoncomputable def WeiLiuCCZ.depol (lam : ℝ) (ρ : Matrix Bool Bool ℂ) : Matrix Bool Bool ℂ :=\n  Matrix.reindex finTwoEquiv finTwoEquiv\n    (WeiLiuCCZ.depolarized (d := 2) LinearMap.id lam\n      (Matrix.reindex finTwoEquiv.symm finTwoEquiv.symm ρ))\n\nnoncomputable def WeiLiuCCZ.depolAt (lam : ℝ) (j : Fin 6)\n    (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  fun x y => WeiLiuCCZ.depol lam\n    (fun u v => ρ (Function.update x j u) (Function.update y j v)) (x j) (y j)\n\nnoncomputable def WeiLiuCCZ.depolA (lam : ℝ) (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  WeiLiuCCZ.depolAt lam 2 (WeiLiuCCZ.depolAt lam 1 (WeiLiuCCZ.depolAt lam 0 ρ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A$ contain three system qubits and $B$ three reference qubits. For a six-qubit input density matrix $\\rho$, apply $U=\\mathrm{CCZ}\\otimes I_B$ and then apply the single-qubit depolarizing channel $\\mathcal E_\\lambda$ independently to the three qubits of $A$. Write\n$$\n\\mathcal N_\\lambda(\\rho)=(\\mathcal E_\\lambda^{\\otimes 3}\\otimes\\operatorname{id}_B)(U\\rho U^\\dagger).\n$$",
+      "id": "reference-assisted-gate-channel",
+      "lean_fragment": "noncomputable def WeiLiuCCZ.chan (lam : ℝ) (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  WeiLiuCCZ.depolA lam (WeiLiuCCZ.CCZA * ρ * WeiLiuCCZ.CCZA)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Pure stabilizer input density matrices are $|\\psi\\rangle\\langle\\psi|$ with state vectors\n$$\n|\\psi\\rangle=|K|^{-1/2}\\sum_{x\\in K} i^{\\sum_{j=1}^6 b_j x_j}(-1)^{q(x)}|x\\rangle,\n$$\nwhere $K$ is a nonempty affine subspace of $\\mathbb F_2^6$, $b\\in\\mathbb F_2^6$, and $q\\colon\\mathbb F_2^6\\to\\mathbb F_2$ is a quadratic form. The exponent of $i$ uses the integer representatives $0$ and $1$ of the bits.",
+      "id": "pure-stabilizer-input",
+      "lean_fragment": "def WeiLiuCCZ.qUpper {n : ℕ} (c : Fin n → Fin n → ZMod 2)\n    (x : Fin n → ZMod 2) : ZMod 2 :=\n  ∑ i, ∑ j, if i ≤ j then c i j * x i * x j else 0\n\ndef WeiLiuCCZ.IsQuad {n : ℕ} (q : (Fin n → ZMod 2) → ZMod 2) : Prop :=\n  ∃ c : Fin n → Fin n → ZMod 2, q = WeiLiuCCZ.qUpper c\n\nnoncomputable def WeiLiuCCZ.stabVec (n : ℕ) (K : AffineSubspace (ZMod 2) (Fin n → ZMod 2))\n    (q : (Fin n → ZMod 2) → ZMod 2) (b : Fin n → ZMod 2) (x : Fin n → Bool) : ℂ :=\n  let bits : Fin n → ZMod 2 := fun i => if x i then 1 else 0\n  if bits ∈ K then\n    ((Real.sqrt ((K : Set (Fin n → ZMod 2)).toFinset.card) : ℂ))⁻¹ *\n      Complex.I ^ (∑ i, (b i).val * (bits i).val) * (-1) ^ (q bits).val\n  else 0\n\ndef WeiLiuCCZ.IsPureStab (n : ℕ) (ρ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) : Prop :=\n  ∃ (K : AffineSubspace (ZMod 2) (Fin n → ZMod 2))\n    (q : (Fin n → ZMod 2) → ZMod 2) (b : Fin n → ZMod 2),\n    (K : Set (Fin n → ZMod 2)).Nonempty ∧ WeiLiuCCZ.IsQuad q ∧\n    ρ = vecMulVec (WeiLiuCCZ.stabVec n K q b) (star (WeiLiuCCZ.stabVec n K q b))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\mathrm{STAB}_6$ be the real convex hull of the pure six-qubit stabilizer density matrices.",
+      "id": "stabilizer-hull-and-faithfulness",
+      "lean_fragment": "noncomputable def WeiLiuCCZ.STAB (n : ℕ) : Set (Matrix (Fin n → Bool) (Fin n → Bool) ℂ) :=\n  convexHull ℝ {ρ | WeiLiuCCZ.IsPureStab n ρ}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The magic capacity maximizes robustness of magic over these inputs, and that robustness is $1$ exactly on $\\mathrm{STAB}_6$.",
+      "id": "capacity-threshold-reading",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  (∀ lam : ℝ, lam ∈ Set.Icc (1 / 3) 1 →\n    ∀ ρ, WeiLiuCCZ.IsPureStab 6 ρ → WeiLiuCCZ.chan lam ρ ∈ WeiLiuCCZ.STAB 6) ∧\n  (∀ lam : ℝ, lam ∈ Set.Ico 0 (1 / 3) →\n    ∃ ρ, WeiLiuCCZ.IsPureStab 6 ρ ∧ WeiLiuCCZ.chan lam ρ ∉ WeiLiuCCZ.STAB 6)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. For every $\\lambda\\in[1/3,1]$ and every pure six-qubit stabilizer input $\\rho$, $\\mathcal N_\\lambda(\\rho)\\in\\mathrm{STAB}_6$.",
+      "id": "all-outputs-stabilizer-at-and-above-one-third",
+      "lean_fragment": "  (∀ lam : ℝ, lam ∈ Set.Icc (1 / 3) 1 →\n    ∀ ρ, WeiLiuCCZ.IsPureStab 6 ρ → WeiLiuCCZ.chan lam ρ ∈ WeiLiuCCZ.STAB 6) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. For every $\\lambda\\in[0,1/3)$ there is a pure six-qubit stabilizer input $\\rho$ with $\\mathcal N_\\lambda(\\rho)\\notin\\mathrm{STAB}_6$.",
+      "id": "magic-output-below-one-third",
+      "lean_fragment": "  (∀ lam : ℝ, lam ∈ Set.Ico 0 (1 / 3) →\n    ∃ ρ, WeiLiuCCZ.IsPureStab 6 ρ ∧ WeiLiuCCZ.chan lam ρ ∉ WeiLiuCCZ.STAB 6)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5e45ba5daaff78f715df708ed76fe00548971f72",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target spells out both interval clauses using six-qubit stabilizer projectors and the real stabilizer hull. The separately prepared citation invokes the fixed theorem that refutes the universal clause at noise strength one half.",
+      "credit": "Fuchuan Wei and Zi-Wen Liu pose the conjecture in Section VII, page 6, of arXiv:2410.21215v1 (2024). TrureTuring records the later formal refutation as CCZMagicCapacityThreshold.result at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "The threshold locates the onset of stabilizer preservation for a noisy CCZ gate tested on stabilizer inputs that may be entangled with a reference. The paper reports one third for the three-qubit CCZ state and conjectures that value for gate capacity.",
+      "statement": "Is the magic capacity threshold of the controlled-controlled-$Z$ gate under independent local depolarizing noise equal to $1/3$?\n\nLet $A$ contain three system qubits and $B$ three reference qubits. For a six-qubit input density matrix $\\rho$, apply $U=\\mathrm{CCZ}\\otimes I_B$ and then apply the single-qubit depolarizing channel $\\mathcal E_\\lambda$ independently to the three qubits of $A$. Write\n$$\n\\mathcal N_\\lambda(\\rho)=(\\mathcal E_\\lambda^{\\otimes 3}\\otimes\\operatorname{id}_B)(U\\rho U^\\dagger).\n$$\nLet $\\mathrm{STAB}_6$ be the real convex hull of the pure six-qubit stabilizer density matrices. The conjecture asserts that both conditions hold.\n\n1. For every $\\lambda\\in[1/3,1]$ and every pure six-qubit stabilizer input $\\rho$, $\\mathcal N_\\lambda(\\rho)\\in\\mathrm{STAB}_6$.\n2. For every $\\lambda\\in[0,1/3)$ there is a pure six-qubit stabilizer input $\\rho$ with $\\mathcal N_\\lambda(\\rho)\\notin\\mathrm{STAB}_6$.",
+      "title": "Wei–Liu conjecture on the CCZ magic capacity threshold under local depolarizing noise"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 目标用六量子比特纯稳定子投影及其实凸包表达两个区间上的量词。候选解答引用固定上游定理，其中噪声强度二分之一的纯稳定子输入推翻了第一条全称陈述。",
+      "credit": "Fuchuan Wei 与 Zi-Wen Liu 于 2024 年在 arXiv:2410.21215v1 第 VII 节第 6 页提出猜想。后续形式化否证登记为 TrureTuring 提交 b253d330cf4d798996da941c53ba792e34f46e40 中的 CCZMagicCapacityThreshold.result。",
+      "motivation": "门的魔性容量阈值刻画带参考系统的纯稳定子输入何时经含噪 CCZ 门后总会失去魔性。论文算出三量子比特 CCZ 态的阈值是三分之一，并猜测门容量的阈值也是这个值。",
+      "statement": "在独立的局部退极化噪声下，双控 $Z$ 门的魔性容量阈值是否为 $1/3$？\n\n令 $A$ 包含三个系统量子比特，$B$ 包含三个参考量子比特。对六量子比特输入密度矩阵 $\\rho$，先施加 $U=\\mathrm{CCZ}\\otimes I_B$，再对 $A$ 的三个量子比特分别独立施加单量子比特退极化信道 $\\mathcal E_\\lambda$。记\n$$\n\\mathcal N_\\lambda(\\rho)=(\\mathcal E_\\lambda^{\\otimes 3}\\otimes\\operatorname{id}_B)(U\\rho U^\\dagger).\n$$\n设 $\\mathrm{STAB}_6$ 为所有纯六量子比特稳定子态密度矩阵的实凸包。猜想断言以下两条同时成立。\n\n1. 对每个 $\\lambda\\in[1/3,1]$ 和每个纯六量子比特稳定子输入 $\\rho$，都有 $\\mathcal N_\\lambda(\\rho)\\in\\mathrm{STAB}_6$。\n2. 对每个 $\\lambda\\in[0,1/3)$，都存在纯六量子比特稳定子输入 $\\rho$，使 $\\mathcal N_\\lambda(\\rho)\\notin\\mathrm{STAB}_6$。",
+      "title": "魏–刘关于局部退极化噪声下 CCZ 门魔性容量阈值的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-004328-9A1C-WeiLiuCCZMagicCapacityThreshold",
+  "review_scope": {
+    "boundary_cases": "The preservation branch is closed at one third and one. The witness branch includes zero and excludes one third. The stabilizer hull is closed, and each channel output varies continuously with λ.",
+    "correspondence": {
+      "conclusion": "The target asserts preservation for all such inputs at all strengths from one third through one and existence of a magic output at each strength from zero up to one third.",
+      "correspondence": "Faithfulness identifies capacity one with every tested output lying in the stabilizer hull. Further depolarization is a stabilizer channel and the hull is closed, so the boundary is assigned to the preservation interval.",
+      "definitions": "Section II.A gives the CCZ diagonal. Sections II.B and III give the stabilizer hull, faithful robustness, local noise and 2n-qubit capacity domain. Appendix D gives the pure stabilizer normal form.",
+      "hypotheses": "The frozen statement uses three system qubits and a three-qubit reference, pure stabilizer input density matrices, real noise strength in [0,1], and independent post-gate depolarization of the system qubits.",
+      "reviewer": "site-review-JtyosCj9u0kDWM0BE-MXw32Ml8ISf6mROJg71RQlp-k",
+      "scope": "The source review concerns the positive fixed conjecture for the reference-assisted CCZ channel. The separately cited result establishes its negation at one half. The exact capacity threshold remains a question in the supplied archive.",
+      "source_statement": "The reviewed claim is the final sentence of the discussion’s gate paragraph on page 6 of arXiv:2410.21215v1, asking whether the CCZ magic capacity threshold under local depolarizing noise equals one third."
+    },
+    "dependencies": "The proposition imports Mathlib. Its source interpretation uses the paper’s noise and robustness properties and Appendix D. The separate disproof imports the registered fixed TrureTuring module.",
+    "domains": "All matrices use the six-bit computational basis over ℂ and the convex hull is formed over ℝ. The scalar λ is real and both input clauses use the pure stabilizer normal form on all six bits.",
+    "nonvacuity": "Computational basis projectors give pure stabilizer inputs at all strengths. Both parameter ranges contain values. At complete noise the system is maximally mixed and the reference marginal of a pure stabilizer input is a stabilizer mixture.",
+    "preparer": "site-publication-5e45ba5daaff78f715df708ed76fe00548971f72",
+    "reviewer": "site-review-JtyosCj9u0kDWM0BE-MXw32Ml8ISf6mROJg71RQlp-k",
+    "source_sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2",
+    "target_digest": "610ca1fa2f6bd4dd7ecfde2203b937c5f22ff80c7ea8b30581349f4b6aadb9da"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Fuchuan Wei",
+      "Zi-Wen Liu"
+    ],
+    "locator": "Section VII (Discussion), p. 6, left column, the paragraph beginning “We have some additional remarks”, final sentence.",
+    "path": "README.md",
+    "prior_credit": "Fuchuan Wei and Zi-Wen Liu stated the conjecture in arXiv:2410.21215v1. The fixed TrureTuring declaration CCZMagicCapacityThreshold.result refutes it with a reference-assisted pure stabilizer input at depolarizing strength 1/2.",
+    "revision": "5e45ba5daaff78f715df708ed76fe00548971f72",
+    "sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2"
+  },
+  "source_digest": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2",
+  "sources": {
+    "README.md": {
+      "sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix Complex\nopen scoped BigOperators Classical\n\ndef WeiLiuCCZ.qUpper {n : ℕ} (c : Fin n → Fin n → ZMod 2)\n    (x : Fin n → ZMod 2) : ZMod 2 :=\n  ∑ i, ∑ j, if i ≤ j then c i j * x i * x j else 0\n\ndef WeiLiuCCZ.IsQuad {n : ℕ} (q : (Fin n → ZMod 2) → ZMod 2) : Prop :=\n  ∃ c : Fin n → Fin n → ZMod 2, q = WeiLiuCCZ.qUpper c\n\nnoncomputable def WeiLiuCCZ.stabVec (n : ℕ) (K : AffineSubspace (ZMod 2) (Fin n → ZMod 2))\n    (q : (Fin n → ZMod 2) → ZMod 2) (b : Fin n → ZMod 2) (x : Fin n → Bool) : ℂ :=\n  let bits : Fin n → ZMod 2 := fun i => if x i then 1 else 0\n  if bits ∈ K then\n    ((Real.sqrt ((K : Set (Fin n → ZMod 2)).toFinset.card) : ℂ))⁻¹ *\n      Complex.I ^ (∑ i, (b i).val * (bits i).val) * (-1) ^ (q bits).val\n  else 0\n\ndef WeiLiuCCZ.IsPureStab (n : ℕ) (ρ : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) : Prop :=\n  ∃ (K : AffineSubspace (ZMod 2) (Fin n → ZMod 2))\n    (q : (Fin n → ZMod 2) → ZMod 2) (b : Fin n → ZMod 2),\n    (K : Set (Fin n → ZMod 2)).Nonempty ∧ WeiLiuCCZ.IsQuad q ∧\n    ρ = vecMulVec (WeiLiuCCZ.stabVec n K q b) (star (WeiLiuCCZ.stabVec n K q b))\n\nnoncomputable def WeiLiuCCZ.STAB (n : ℕ) : Set (Matrix (Fin n → Bool) (Fin n → Bool) ℂ) :=\n  convexHull ℝ {ρ | WeiLiuCCZ.IsPureStab n ρ}\n\nnoncomputable def WeiLiuCCZ.depolarized {d : ℕ}\n    (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) (lam : ℝ) :\n    Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=\n  ((1 - lam : ℝ) : ℂ) • Φ +\n    ((lam / d : ℝ) : ℂ) •\n      ((Matrix.traceLinearMap (Fin d) ℂ ℂ).smulRight (1 : Matrix (Fin d) (Fin d) ℂ))\n\nnoncomputable def WeiLiuCCZ.depol (lam : ℝ) (ρ : Matrix Bool Bool ℂ) : Matrix Bool Bool ℂ :=\n  Matrix.reindex finTwoEquiv finTwoEquiv\n    (WeiLiuCCZ.depolarized (d := 2) LinearMap.id lam\n      (Matrix.reindex finTwoEquiv.symm finTwoEquiv.symm ρ))\n\nnoncomputable def WeiLiuCCZ.depolAt (lam : ℝ) (j : Fin 6)\n    (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  fun x y => WeiLiuCCZ.depol lam\n    (fun u v => ρ (Function.update x j u) (Function.update y j v)) (x j) (y j)\n\nnoncomputable def WeiLiuCCZ.depolA (lam : ℝ) (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  WeiLiuCCZ.depolAt lam 2 (WeiLiuCCZ.depolAt lam 1 (WeiLiuCCZ.depolAt lam 0 ρ))\n\nnoncomputable def WeiLiuCCZ.cczSign (x : Fin 3 → Bool) : ℂ :=\n  if x 0 && x 1 && x 2 then -1 else 1\n\nnoncomputable def WeiLiuCCZ.CCZ : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ :=\n  Matrix.diagonal WeiLiuCCZ.cczSign\n\nnoncomputable def WeiLiuCCZ.CCZA : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  Matrix.diagonal (fun x => WeiLiuCCZ.CCZ (fun i => x (i.castAdd 3)) (fun i => x (i.castAdd 3)))\n\nnoncomputable def WeiLiuCCZ.chan (lam : ℝ) (ρ : Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ) :\n    Matrix (Fin 6 → Bool) (Fin 6 → Bool) ℂ :=\n  WeiLiuCCZ.depolA lam (WeiLiuCCZ.CCZA * ρ * WeiLiuCCZ.CCZA)\n\ndef wishpool_target_prop : Prop :=\n  (∀ lam : ℝ, lam ∈ Set.Icc (1 / 3) 1 →\n    ∀ ρ, WeiLiuCCZ.IsPureStab 6 ρ → WeiLiuCCZ.chan lam ρ ∈ WeiLiuCCZ.STAB 6) ∧\n  (∀ lam : ℝ, lam ∈ Set.Ico 0 (1 / 3) →\n    ∃ ρ, WeiLiuCCZ.IsPureStab 6 ρ ∧ WeiLiuCCZ.chan lam ρ ∉ WeiLiuCCZ.STAB 6)\n",
+    "state": "preparing",
+    "target_digest": "610ca1fa2f6bd4dd7ecfde2203b937c5f22ff80c7ea8b30581349f4b6aadb9da"
+  },
+  "target_id": "proposition"
+}

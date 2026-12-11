@@ -24,6 +24,30 @@
           "value": "这一阈值刻画含参考系统的稳定子输入经含噪 CCZ 门作用后何时还能产生魔性。猜想认为该值与三量子比特 CCZ 态的阈值相同。"
         }
       },
+      "review": {
+        "boundary_cases": "The preservation branch is closed at one third and one. The witness branch includes zero and excludes one third. The stabilizer hull is closed, and each channel output varies continuously with λ.",
+        "correspondence": {
+          "conclusion": "The target asserts preservation for all such inputs at all strengths from one third through one and existence of a magic output at each strength from zero up to one third.",
+          "correspondence": "Faithfulness identifies capacity one with every tested output lying in the stabilizer hull. Further depolarization is a stabilizer channel and the hull is closed, so the boundary is assigned to the preservation interval.",
+          "definitions": "Section II.A gives the CCZ diagonal. Sections II.B and III give the stabilizer hull, faithful robustness, local noise and 2n-qubit capacity domain. Appendix D gives the pure stabilizer normal form.",
+          "hypotheses": "The frozen statement uses three system qubits and a three-qubit reference, pure stabilizer input density matrices, real noise strength in [0,1], and independent post-gate depolarization of the system qubits.",
+          "reviewer": "site-review-JtyosCj9u0kDWM0BE-MXw32Ml8ISf6mROJg71RQlp-k",
+          "scope": "The source review concerns the positive fixed conjecture for the reference-assisted CCZ channel. The separately cited result establishes its negation at one half. The exact capacity threshold remains a question in the supplied archive.",
+          "source_statement": "The reviewed claim is the final sentence of the discussion’s gate paragraph on page 6 of arXiv:2410.21215v1, asking whether the CCZ magic capacity threshold under local depolarizing noise equals one third."
+        },
+        "dependencies": "The proposition imports Mathlib. Its source interpretation uses the paper’s noise and robustness properties and Appendix D. The separate disproof imports the registered fixed TrureTuring module.",
+        "domains": "All matrices use the six-bit computational basis over ℂ and the convex hull is formed over ℝ. The scalar λ is real and both input clauses use the pure stabilizer normal form on all six bits.",
+        "evidence": {
+          "audit_sha256": "01445c0f1511608344504b1f7f42d6760bed57953aa9a9a0671d896c78d2e2d7",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7a3e79ae9a7c43b45fbac7557d9fe28b2d3c2ca3991d24d5fda7508b030c3375"
+        },
+        "nonvacuity": "Computational basis projectors give pure stabilizer inputs at all strengths. Both parameter ranges contain values. At complete noise the system is maximally mixed and the reference marginal of a pure stabilizer input is a stabilizer mixture.",
+        "preparer": "site-publication-5e45ba5daaff78f715df708ed76fe00548971f72",
+        "reviewer": "site-review-JtyosCj9u0kDWM0BE-MXw32Ml8ISf6mROJg71RQlp-k",
+        "source_sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2",
+        "target_digest": "610ca1fa2f6bd4dd7ecfde2203b937c5f22ff80c7ea8b30581349f4b6aadb9da"
+      },
       "source": {
         "authors": [
           "Fuchuan Wei",
@@ -35,7 +59,7 @@
         "revision": "5e45ba5daaff78f715df708ed76fe00548971f72",
         "sha256": "3cb79c14269000afda832cf7cd00ed887bffc9f0159b21b474d35b9b6d98c6d2"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "610ca1fa2f6bd4dd7ecfde2203b937c5f22ff80c7ea8b30581349f4b6aadb9da"
     }
   }
